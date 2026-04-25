@@ -21,7 +21,7 @@ def alert(webhook_url, message, image_path):
 discord_webhook_url = "https://ptb.discord.com/api/webhooks/1497502094226231396/3SY3ftaJisxGNQW6EPYSrVq5ex9OceY3pmdBBjepY2GpR05SrzlR8twVYGPrYblnftxI"
 
 # 載入影片
-cap = cv2.VideoCapture('baby3.mp4')
+cap = cv2.VideoCapture('跌倒.mp4')
 
 detector = MTCNN()
 face_id = 0
@@ -33,9 +33,19 @@ prev_y = None
 frame_height = None
 
 fps = cap.get(cv2.CAP_PROP_FPS)
+slow_fps = fps / 2
 frame_count = 0
 interval = int(fps * 0.5)
 
+width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+# 由於畫面有被縮放 0.5 倍，存檔尺寸也要跟著縮小
+out_width = int(width * 0.5)
+out_height = int(height * 0.5)
+
+# 設定錄影編碼與輸出檔案
+fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+out = cv2.VideoWriter('跌倒偵測.mp4', fourcc, slow_fps, (out_width, out_height))
 while True:
     ret, frame = cap.read()
     if not ret:
@@ -88,14 +98,15 @@ while True:
 
         prev_y = head_y
         break
-
+    out.write(frame)
     cv2.imshow('face capture from video', frame)
 
-    key = cv2.waitKey(10) & 0xFF
+    key = cv2.waitKey(90) & 0xFF
     if key == ord('q'):
         break
 
 cap.release()
+out.release()
 cv2.destroyAllWindows()
 
 plt.plot(timestamps, head_heights, marker='o')
